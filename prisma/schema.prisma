@@ -1,0 +1,101 @@
+// Skills Swap database schema (MySQL / MariaDB).
+// After changing this file run: npm run db:migrate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  technology
+  design
+  business
+  languages
+  media
+  education
+  practical
+}
+
+enum SkillLevel {
+  Beginner
+  Intermediate
+  Advanced
+}
+
+enum LearningMethod {
+  Online
+  InPerson @map("In-person")
+}
+
+enum RequestStatus {
+  Pending
+  Accepted
+  Rejected
+  Completed
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(80)
+  email        String   @unique @db.VarChar(191)
+  passwordHash String
+  avatarColor  String   @db.VarChar(9)
+  photo        String?  @db.MediumText
+  bio          String   @db.Text
+  location     String   @db.VarChar(120)
+  /// JSON-encoded string[]
+  offers       String   @db.Text
+  /// JSON-encoded string[]
+  wantsToLearn String   @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  skills           Skill[]
+  sentRequests     ExchangeRequest[] @relation("Requester")
+  receivedRequests ExchangeRequest[] @relation("Provider")
+}
+
+model Skill {
+  id              String         @id @default(cuid())
+  title           String         @db.VarChar(60)
+  category        Category
+  summary         String         @db.VarChar(160)
+  description     String         @db.Text
+  level           SkillLevel
+  /// JSON-encoded string[]
+  teaches         String         @db.Text
+  wantsInExchange String         @db.VarChar(80)
+  method          LearningMethod
+  location        String         @db.VarChar(120)
+  providerId      String
+  provider        User           @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  requests        ExchangeRequest[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([providerId])
+  @@index([category])
+}
+
+model ExchangeRequest {
+  id           String        @id @default(cuid())
+  skillId      String
+  skill        Skill         @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  requesterId  String
+  requester    User          @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  providerId   String
+  provider     User          @relation("Provider", fields: [providerId], references: [id], onDelete: Cascade)
+  introduction String        @db.Text
+  offer        String        @db.VarChar(80)
+  status       RequestStatus @default(Pending)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([requesterId])
+  @@index([providerId])
+  @@index([skillId])
+}
