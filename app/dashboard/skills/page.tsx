@@ -10,7 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { EmptyState, Spinner } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
-import { errorMessage } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 import { useApp } from "@/lib/store";
 import { categoryName, cn, formatDate, skillPlace } from "@/lib/utils";
 import type { Skill } from "@/types";

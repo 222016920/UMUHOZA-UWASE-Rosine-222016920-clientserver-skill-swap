@@ -2,67 +2,48 @@
 
 A platform where people exchange knowledge: publish what you can teach, find what you want to learn, and request a swap.
 
-Built with Next.js 15 (App Router), React 19, TypeScript and Tailwind CSS 4 on the front end, and Next.js API routes, Prisma and MySQL on the back end.
+Built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 4 and Lucide icons. It is frontend-only: there is no server or database to set up. Data is kept in the browser (localStorage), so it survives page reloads.
 
 ## Run it
 
-1. Start MySQL (for example from the XAMPP Control Panel).
-2. Check `DATABASE_URL` in `.env` (XAMPP default: user `root`, no password). Copy `.env.example` to `.env` on a new machine and set a long random `AUTH_SECRET`.
-3. Install, create the tables and load the demo data:
-
-   ```bash
-   npm install
-   npm run db:deploy      # creates the skills_swap database and tables
-   npm run db:seed        # loads demo members, skills and requests (replaces existing data)
-   npm run dev
-   ```
+```bash
+npm install
+npm run dev
+```
 
 Open http://localhost:3000.
 
-**Demo account:** `demo@skillsswap.dev` / `demo1234`. The other sample members use the password `password`.
+**Demo account:** `demo@skillsswap.dev` / `demo1234`. The other sample members use the password `password`. You can also register a new account.
 
-Other database commands: `npm run db:studio` (browse the data in a web UI) and `npm run db:reset` (drop everything, re-create the tables and re-seed).
+Use **Reset demo data** in the dashboard to restore the original sample data, for example before a presentation.
+
+## Deploy to Vercel
+
+Push the project to GitHub, then on vercel.com choose **Add New → Project**, pick the repository and click **Deploy**. No environment variables or settings are needed.
+
+Each visitor's data is stored in their own browser, so people don't see each other's new skills or requests. That's expected for a frontend-only demo.
 
 ## Structure
 
 ```
-app/                     Pages
-  api/                   Backend (REST API, see below)
+app/                     Pages: home, explore, skills/[id], login, register,
+                         add-skill, dashboard (overview, skills, requests, profile)
 components/              UI components (components/ui = generic primitives)
-data/                    Seed data used by prisma/seed.ts; constants.ts is browser-safe
-lib/store.tsx            Client state: loads from and saves to the API
-lib/api.ts               Fetch wrapper used by the store
-lib/validation.ts        Validation rules shared by the forms and the API (zod)
-lib/server/              Server-only code: database client, sessions, helpers
-prisma/schema.prisma     Database schema
-prisma/seed.ts           Demo data loader
+data/                    Sample data: users, skills, requests, categories
+lib/store.tsx            App state and actions, saved to localStorage
+lib/validation.ts        Form validation rules
+lib/errors.ts            Error type used by the store actions
+lib/utils.ts             Helpers, including skill search and filtering
 types/index.ts           Shared types
 ```
 
-## API
+## Adding a backend later
 
-| Method | Path | Who | What |
-| --- | --- | --- | --- |
-| POST | /api/auth/register | anyone | Create an account and log in |
-| POST | /api/auth/login | anyone | Log in |
-| POST | /api/auth/logout | anyone | Log out |
-| GET | /api/auth/me | anyone | The logged-in member, or null |
-| GET | /api/skills | anyone | All skills with their providers |
-| POST | /api/skills | member | Publish a skill |
-| PATCH / DELETE | /api/skills/:id | owner | Edit or delete a skill |
-| GET | /api/requests | member | Requests you sent or received |
-| POST | /api/requests | member | Request an exchange |
-| PATCH | /api/requests/:id | involved member | Accept or reject (receiver), or complete |
-| DELETE | /api/requests/:id | sender | Withdraw a pending request |
-| PATCH | /api/profile | member | Update your profile |
+Every change to the data goes through an action in `lib/store.tsx` (`login`, `register`, `addSkill`, `updateSkill`, `deleteSkill`, `createRequest`, `setRequestStatus`, `cancelRequest`, `updateProfile`). The actions are already async and throw errors like an API would, so to add a backend you replace each action's body with a call to your API. The pages don't need to change.
 
-## Security
+A complete Next.js + Prisma + MySQL backend for this app is in the first git commit, if you want to bring it back.
 
-- Passwords are hashed with bcrypt. Login takes the same time whether or not the email exists.
-- Sessions are signed tokens in an HttpOnly, SameSite cookie, so page scripts can't read them. The cookie is marked Secure in production.
-- Every API route validates its input and checks permissions on the server: you can only change your own skills and profile, and only the receiver can accept or reject a request.
-- Other members never see your email address.
-- Not included yet: email verification, password reset and rate limiting on login.
+> Demo passwords are stored in plain text in the browser. This is fine for a demo but must never be done in a real application.
 
 ## Notes
 

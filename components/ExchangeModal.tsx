@@ -3,7 +3,7 @@
 import { ArrowLeftRight, CheckCircle2, Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { ApiError, errorMessage } from "@/lib/api";
+import { ActionError, errorMessage } from "@/lib/errors";
 import { useApp } from "@/lib/store";
 import { firstName } from "@/lib/utils";
 import type { Skill } from "@/types";
@@ -86,7 +86,7 @@ function ExchangeModal({ skill, onClose }: { skill: Skill; onClose: () => void }
       await createRequest(skill.id, introduction, offer);
       setDone(true);
     } catch (error) {
-      if (error instanceof ApiError) setErrors(error.fields);
+      if (error instanceof ActionError) setErrors(error.fields);
       setFormError(errorMessage(error));
     } finally {
       setSubmitting(false);

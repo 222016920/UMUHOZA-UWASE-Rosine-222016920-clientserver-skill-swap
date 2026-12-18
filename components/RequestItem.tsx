@@ -3,7 +3,7 @@
 import { ArrowLeftRight, Check, CheckCheck, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { errorMessage } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 import { useApp } from "@/lib/store";
 import { formatDate } from "@/lib/utils";
 import type { ExchangeRequest, RequestStatus } from "@/types";

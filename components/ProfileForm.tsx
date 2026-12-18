@@ -4,7 +4,7 @@ import { Camera, Check, PartyPopper, Save, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { avatarColors } from "@/data/constants";
-import { ApiError, errorMessage } from "@/lib/api";
+import { ActionError, errorMessage } from "@/lib/errors";
 import { useApp, type ProfileInput } from "@/lib/store";
 import { cn, firstName, formatDate } from "@/lib/utils";
 import { PageHeader } from "./PageHeader";
@@ -17,7 +17,7 @@ import { useToast } from "./ui/Toast";
 
 const BIO_MAX = 280;
 
-/** Shrinks an uploaded image to a small square JPEG data URL so it stays small in the database. */
+/** Shrinks an uploaded image to a small square JPEG data URL so it stays small in browser storage. */
 function resizeImage(file: File, size = 192): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -90,8 +90,8 @@ export function ProfileForm() {
       await updateProfile({ ...form, name: form.name.trim(), bio: form.bio.trim(), location: form.location.trim() });
       toast("Profile saved.");
     } catch (error) {
-      if (error instanceof ApiError && error.fields.name) setNameError(error.fields.name);
-      if (error instanceof ApiError && error.fields.photo) setPhotoError(error.fields.photo);
+      if (error instanceof ActionError && error.fields.name) setNameError(error.fields.name);
+      if (error instanceof ActionError && error.fields.photo) setPhotoError(error.fields.photo);
       toast(errorMessage(error), "error");
     } finally {
       setSaving(false);
@@ -199,7 +199,7 @@ export function ProfileForm() {
             </div>
           </dl>
           <p className="mt-5 rounded-lg bg-canvas p-3 text-xs text-muted">
-            Your email is private. Other members only see your name, photo, bio, location and skills.
+            Demo mode: your data is saved only in this browser. Other members never see your email.
           </p>
         </aside>
       </form>

@@ -3,7 +3,7 @@
 import { Globe2, MapPin, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { categories, learningMethods, skillLevels } from "@/data/categories";
-import { ApiError, errorMessage } from "@/lib/api";
+import { ActionError, errorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import type { CategoryId, LearningMethod, SkillInput, SkillLevel } from "@/types";
 import { Button } from "./ui/Button";
@@ -113,7 +113,7 @@ export function SkillForm({
       });
     } catch (error) {
       // The server re-validates: show its field errors and message.
-      if (error instanceof ApiError) setErrors(error.fields as Errors);
+      if (error instanceof ActionError) setErrors(error.fields as Errors);
       setFormError(errorMessage(error));
       setSubmitting(false);
       focusFirstError();

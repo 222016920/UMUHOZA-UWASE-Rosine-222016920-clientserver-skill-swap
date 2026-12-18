@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeftRight, Layers, LayoutDashboard, Plus, User } from "lucide-react";
+import { ArrowLeftRight, Layers, LayoutDashboard, Plus, RotateCcw, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./ui/Avatar";
 import { ButtonLink } from "./ui/Button";
+import { useToast } from "./ui/Toast";
 
 const items = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -55,10 +56,27 @@ export function DashboardSidebar() {
         </ul>
       </nav>
 
-      <div className="mt-6 hidden px-3 lg:block">
+      <div className="mt-6 hidden space-y-3 px-3 lg:block">
         <ButtonLink href="/add-skill" className="w-full"><Plus className="size-4" /> Share a new skill</ButtonLink>
+        <ResetDemoButton />
       </div>
     </aside>
   );
 }
 
+/** Restores the original sample data (handy before a presentation). */
+export function ResetDemoButton() {
+  const { resetDemo } = useApp();
+  const toast = useToast();
+  const reset = () => {
+    if (window.confirm("Reset all demo data? Skills, requests and accounts you created will be removed and you'll be logged out.")) {
+      resetDemo();
+      toast("Demo data has been reset.", "info");
+    }
+  };
+  return (
+    <button onClick={reset} className="flex w-full items-center justify-center gap-2 rounded-lg py-2 text-xs text-muted transition hover:text-ink">
+      <RotateCcw className="size-3.5" /> Reset demo data
+    </button>
+  );
+}

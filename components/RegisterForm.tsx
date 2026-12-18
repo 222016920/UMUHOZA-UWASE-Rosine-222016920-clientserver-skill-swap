@@ -4,8 +4,8 @@ import { UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ApiError, errorMessage } from "@/lib/api";
-import { fieldErrors, registerSchema, type FieldErrors, type RegisterInput } from "@/lib/validation";
+import { ActionError, errorMessage } from "@/lib/errors";
+import { hasErrors, validateRegistration, type FieldErrors, type RegisterInput } from "@/lib/validation";
 import { useApp } from "@/lib/store";
 import { firstName, safeRedirect } from "@/lib/utils";
 import { Button } from "./ui/Button";
@@ -37,10 +37,9 @@ export function RegisterForm() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    // Check on the client first for instant feedback; the server checks again.
-    const parsed = registerSchema.safeParse(form);
-    if (!parsed.success) {
-      setErrors(fieldErrors(parsed.error));
+    const found = validateRegistration(form);
+    if (hasErrors(found)) {
+      setErrors(found);
       return;
     }
     setErrors({});
@@ -52,7 +51,7 @@ export function RegisterForm() {
       router.replace(rawRedirect ? redirect : "/dashboard/profile?welcome=1");
     } catch (error) {
       justRegistered.current = false;
-      setErrors({ ...(error instanceof ApiError ? error.fields : {}), form: errorMessage(error) });
+      setErrors({ ...(error instanceof ActionError ? error.fields : {}), form: errorMessage(error) });
       setSubmitting(false);
     }
   };

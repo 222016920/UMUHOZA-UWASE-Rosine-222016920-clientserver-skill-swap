@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "@/data/constants";
-import { ApiError, errorMessage } from "@/lib/api";
+import { ActionError, errorMessage } from "@/lib/errors";
 import { EMAIL_PATTERN } from "@/lib/validation";
 import { useApp } from "@/lib/store";
 import { safeRedirect } from "@/lib/utils";
@@ -45,7 +45,7 @@ export function LoginForm() {
       toast("Welcome back!");
       router.replace(redirect);
     } catch (error) {
-      const fields = error instanceof ApiError ? error.fields : {};
+      const fields = error instanceof ActionError ? error.fields : {};
       setErrors({ email: fields.email, password: fields.password, form: errorMessage(error) });
       setSubmitting(false);
     }

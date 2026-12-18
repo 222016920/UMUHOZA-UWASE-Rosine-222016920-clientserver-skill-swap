@@ -3,6 +3,7 @@
 import { ArrowRight, CheckCircle2, Clock, Handshake, Inbox, Layers, Plus } from "lucide-react";
 import Link from "next/link";
 import { RequestItem } from "@/components/RequestItem";
+import { ResetDemoButton } from "@/components/DashboardSidebar";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/States";
 import { useApp } from "@/lib/store";
@@ -105,6 +106,10 @@ export default function DashboardOverview() {
         </section>
       </div>
 
+
+      <div className="mt-8 lg:hidden">
+        <ResetDemoButton />
+      </div>
     </>
   );
 }

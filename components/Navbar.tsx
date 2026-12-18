@@ -4,7 +4,7 @@ import { ArrowLeftRight, ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User,
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { errorMessage } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 import { useApp } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
